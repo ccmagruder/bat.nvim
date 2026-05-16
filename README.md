@@ -62,9 +62,10 @@ Create a `.bat.json` file in your project root:
 
 ```json
 {
-  "build": "make build",
-  "test": "npm test",
-  "dev": "npm run dev"
+  "configure": "cmake -B build -DCMAKE_BUILD_TYPE=Debug",
+  "build": "cmake --build build",
+  "test": "ctest --test-dir build --output-on-failure",
+  "clean": "cmake --build build --target clean"
 }
 ```
 
@@ -78,26 +79,26 @@ Create a `.bat.json` file in your project root:
 ## Usage
 
 ```vim
-:Bat build   " Runs the 'build' command from .bat.json
-:Bat test    " Runs the 'test' command
+:Bat configure   " Runs the 'configure' command from .bat.json
+:Bat build       " Runs the 'build' command
+:Bat test        " Runs the 'test' command
+:Bat clean       " Runs the 'clean' command
 ```
 
 The command opens a vertical split terminal window. Running another command reuses the same window and replaces the previous terminal buffer.
 
-## API
+## Development
 
-```lua
-local bat = require("bat")
+### Running Tests
 
--- Run a shell command directly
-bat.run("echo hello")
+Enter the dev shell and run the test suite:
 
--- Load commands from config file
-local cmds = bat.read_json_config(".bat.json")
-
--- Get or create the bat window
-local win_id = bat.open_window()
+```bash
+nix develop
+nvim --headless -u tests/minimal_init.lua -c 'PlenaryBustedDirectory tests/'
 ```
+
+The dev shell sets `BAT_PATH` to the repo root and `PLENARY_PATH` to the nixpkgs plenary.nvim, which are required by the test runner.
 
 ## License
 
